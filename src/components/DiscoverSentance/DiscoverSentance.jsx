@@ -247,7 +247,10 @@ const SpeakSentenceComponent = () => {
     );
   }
 
-  async function initDiscoveryFromSet4(resAssessment) {
+  async function initDiscoveryFromSet4(
+    resAssessment,
+    isCancelled = () => false
+  ) {
     setAssessmentResponse(resAssessment);
     const initialTag = getInitialSetTag();
     const col = collectionForSet(resAssessment, initialTag);
@@ -256,6 +259,8 @@ const SpeakSentenceComponent = () => {
       return;
     }
     const resPagination = await fetchPaginatedContent(col.collectionId, 5);
+    // a cancelled (stale) run must not overwrite the state of a newer run
+    if (isCancelled()) return;
     setCurrentContentType(categoryToContentType(col.category));
     setTotalSyllableCount(resPagination?.totalSyllableCount);
     setCurrentCollectionId(col.collectionId);
@@ -454,7 +459,7 @@ const SpeakSentenceComponent = () => {
             sessionStorage.removeItem(DISCOVERY_SET_FLOW_STORAGE.CHAR_RESULT);
             const resAssessment = await fetchAssessmentData(lang);
             if (cancelled) return;
-            await initDiscoveryFromSet4(resAssessment);
+            await initDiscoveryFromSet4(resAssessment, () => cancelled);
             return;
           }
 
@@ -484,7 +489,7 @@ const SpeakSentenceComponent = () => {
               }
             }
             if (!mergedHistory) {
-              await initDiscoveryFromSet4(resAssessment);
+              await initDiscoveryFromSet4(resAssessment, () => cancelled);
               return;
             }
             if (cancelled) return;
@@ -502,14 +507,18 @@ const SpeakSentenceComponent = () => {
           } catch (e) {
             console.error("Discovery char resume error:", e);
             const resAssessment = await fetchAssessmentData(lang);
-            if (!cancelled) await initDiscoveryFromSet4(resAssessment);
+            if (!cancelled) {
+              // restarting from set4, so drop the char result too (reload then takes the normal path)
+              sessionStorage.removeItem(DISCOVERY_SET_FLOW_STORAGE.CHAR_RESULT);
+              await initDiscoveryFromSet4(resAssessment, () => cancelled);
+            }
           }
           return;
         }
 
         const resAssessment = await fetchAssessmentData(lang);
         if (cancelled) return;
-        await initDiscoveryFromSet4(resAssessment);
+        await initDiscoveryFromSet4(resAssessment, () => cancelled);
         if (!cancelled) setQuestionsReady(true);
       } catch (error) {
         console.error("Error fetching data:", error);
