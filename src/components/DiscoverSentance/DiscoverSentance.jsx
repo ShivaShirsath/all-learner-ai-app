@@ -451,7 +451,8 @@ const SpeakSentenceComponent = () => {
       if (loaded) setQuestionsReady(true);
       else setFetchError(true);
     };
-    (async () => {
+    // errors are handled inside (try/catch), so the returned promise is intentionally not awaited
+    void (async () => {
       try {
         const lang = getLocalData("lang");
 
