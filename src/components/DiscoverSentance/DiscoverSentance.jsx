@@ -460,9 +460,10 @@ const SpeakSentenceComponent = () => {
 
           let mergedHistory;
           try {
-            sessionStorage.removeItem(DISCOVERY_SET_FLOW_STORAGE.CHAR_RESULT);
             const resAssessment = await fetchAssessmentData(lang);
             if (cancelled) return;
+            // clear only in the run that resumes (dev StrictMode runs this effect twice)
+            sessionStorage.removeItem(DISCOVERY_SET_FLOW_STORAGE.CHAR_RESULT);
             const stateRaw = sessionStorage.getItem(
               DISCOVERY_SET_FLOW_STORAGE.STATE
             );
