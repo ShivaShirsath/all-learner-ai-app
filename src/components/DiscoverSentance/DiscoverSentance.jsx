@@ -460,6 +460,7 @@ const SpeakSentenceComponent = () => {
             const resAssessment = await fetchAssessmentData(lang);
             if (cancelled) return;
             await initDiscoveryFromSet4(resAssessment, () => cancelled);
+            if (!cancelled) setQuestionsReady(true);
             return;
           }
 
@@ -490,6 +491,7 @@ const SpeakSentenceComponent = () => {
             }
             if (!mergedHistory) {
               await initDiscoveryFromSet4(resAssessment, () => cancelled);
+              if (!cancelled) setQuestionsReady(true);
               return;
             }
             if (cancelled) return;
@@ -511,6 +513,7 @@ const SpeakSentenceComponent = () => {
               // restarting from set4, so drop the char result too (reload then takes the normal path)
               sessionStorage.removeItem(DISCOVERY_SET_FLOW_STORAGE.CHAR_RESULT);
               await initDiscoveryFromSet4(resAssessment, () => cancelled);
+              if (!cancelled) setQuestionsReady(true);
             }
           }
           return;
